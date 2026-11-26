@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 import os, json, urllib.parse, re
 
-OUT = "/sessions/optimistic-quirky-hawking/mnt/outputs"
+OUT = os.path.dirname(os.path.abspath(__file__))
+SITE = "https://fajeralmadina-advertising.com"
+import sys; sys.path.insert(0, OUT)
+from _icons import FOOT_CONTACT, FLOAT_BAR
 PHONE = "971558484022"
 
 with open(os.path.join(OUT, "_categories.json")) as f:
@@ -9,6 +12,11 @@ with open(os.path.join(OUT, "_categories.json")) as f:
 
 with open(os.path.join(OUT, "_images.json")) as f:
     IMAGES = json.load(f)
+
+# Per-product photo overrides: {"Product Name": "assets/... or photo-xxxx"}
+_item_path = os.path.join(OUT, "_item_images.json")
+ITEM_IMAGES = json.load(open(_item_path)) if os.path.exists(_item_path) else {}
+DEFAULT_IMG = "assets/portfolio/printing-press.jpg"
 
 def slugify(s):
     s = s.lower()
@@ -26,7 +34,13 @@ def img_url(photo_id, w=800, h=600, base=""):
     return f"{base}{photo_id}"
 
 def subcat_images(subcat_name):
-    return IMAGES.get(subcat_name, ["photo-1521791136064-7986c2920216"])
+    return IMAGES.get(subcat_name) or [DEFAULT_IMG]
+
+def item_photo(subcat, item):
+    if item in ITEM_IMAGES:
+        return ITEM_IMAGES[item]
+    imgs = subcat_images(subcat["name"])
+    return imgs[subcat["items"].index(item) % len(imgs)]
 
 # Build a slug for every product, disambiguating collisions across categories
 _seen_slugs = {}
@@ -158,11 +172,7 @@ def footer_html(prefix, base=""):
       <div>
         <h5>Contact</h5>
         <ul>
-          <li>📍 Near Latifa Masjid, Frij Al Murar, Deira, Dubai</li>
-          <li>📞 <a href="tel:+971558484022" style="color:inherit;">+971 55 848 4022</a></li>
-          <li>☎️ <a href="tel:+971501551310" style="color:inherit;">+971 50 155 1310</a></li>
-          <li>✉️ <a href="mailto:famadinasign@gmail.com" style="color:inherit;">famadinasign@gmail.com</a></li>
-          <li>🕐 Sat–Thu, 9am–10pm</li>
+{FOOT_CONTACT}
         </ul>
       </div>
     </div>
@@ -172,10 +182,7 @@ def footer_html(prefix, base=""):
   </div>
 </footer>
 
-<div class="float-bar">
-  <a href="tel:+971558484022" class="call-float" title="Call us" aria-label="Call us">📞</a>
-  <a href="https://wa.me/971558484022" class="wa-float" title="WhatsApp us" aria-label="WhatsApp us">🟢</a>
-</div>'''
+{FLOAT_BAR}'''
 
 def cta_band():
     return '''<section class="cta-band">
@@ -204,7 +211,7 @@ def build_category_page(cat):
         cards = []
         for i, item in enumerate(s["items"]):
             item_desc = s["desc"].format(item=item)
-            photo = imgs[i % len(imgs)]
+            photo = item_photo(s, item)
             p_slug = PRODUCT_SLUGS[(cat["slug"], s["name"], item)]
             cards.append(f'''      <a href="products/{p_slug}.html" class="prod-card reveal">
         <div class="prod-thumb"><img src="{img_url(photo,500,375)}" alt="{item}" loading="lazy"></div>
@@ -216,7 +223,7 @@ def build_category_page(cat):
       </a>''')
         cards_html = "\n".join(cards)
         subcat_blocks.append(f'''    <div class="subcat-block" id="{sub_id}">
-      <div class="subcat-strip"><img src="{img_url(imgs[-1],1200,450)}" alt="{s["name"]}" loading="lazy"></div>
+      <div class="subcat-strip"><img src="{img_url(item_photo(s, s["items"][0]),1200,450)}" alt="{s["name"]}" loading="lazy"></div>
       <div class="subcat-head reveal">
         <h2>{s["name"]}</h2>
         <span>{len(s["items"])} items</span>
@@ -235,7 +242,7 @@ def build_category_page(cat):
 <meta name="theme-color" content="#0F2A3D">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Fajer Al Madina Advertising LLC">
-<link rel="canonical" href="https://fajer-al-madina-e2k1.vercel.app/{slug}.html">
+<link rel="canonical" href="{SITE}/{slug}.html">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {head_common()}
@@ -276,7 +283,7 @@ def build_shop_page():
     cards = []
     for i, cat in enumerate(CATEGORIES, start=1):
         n_items = sum(len(s["items"]) for s in cat["subcats"])
-        thumb = subcat_images(cat["subcats"][0]["name"])[0]
+        thumb = item_photo(cat["subcats"][0], cat["subcats"][0]["items"][0])
         cards.append(f'''      <a href="{cat["slug"]}.html" class="shop-cat-card reveal">
         <img class="cat-bg" src="{img_url(thumb,700,500)}" alt="{cat["label"]}" loading="lazy">
         <span class="n">{i:02d}</span>
@@ -293,7 +300,7 @@ def build_shop_page():
 <meta name="theme-color" content="#0F2A3D">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Fajer Al Madina Advertising LLC">
-<link rel="canonical" href="https://fajer-al-madina-e2k1.vercel.app/shop.html">
+<link rel="canonical" href="{SITE}/shop.html">
 <title>Shop All Categories | Fajer Al Madina Advertising LLC — Dubai</title>
 <meta name="description" content="Browse all signage, printing, branding and promotional product categories from Fajer Al Madina Advertising LLC, Dubai.">
 {head_common()}
@@ -333,9 +340,7 @@ def build_shop_page():
 # ---------------- INDIVIDUAL PRODUCT PAGES ----------------
 def build_product_page(cat, subcat, item):
     p_slug = PRODUCT_SLUGS[(cat["slug"], subcat["name"], item)]
-    imgs = subcat_images(subcat["name"])
-    idx = subcat["items"].index(item)
-    photo = imgs[idx % len(imgs)]
+    photo = item_photo(subcat, item)
     item_desc = subcat["desc"].format(item=item)
     title = f'{item} | {cat["label"]} | Fajer Al Madina Advertising LLC — Dubai'
     meta_desc = f'{item} — {item_desc} Get a fast quote from Fajer Al Madina Advertising LLC, Dubai.'
@@ -361,9 +366,7 @@ def build_product_page(cat, subcat, item):
         else:
             r_item, r_sub = r, subcat
         r_slug = PRODUCT_SLUGS[(cat["slug"], r_sub["name"], r_item)]
-        r_imgs = subcat_images(r_sub["name"])
-        r_idx = r_sub["items"].index(r_item)
-        r_photo = r_imgs[r_idx % len(r_imgs)]
+        r_photo = item_photo(r_sub, r_item)
         rel_cards.append(f'''      <a href="{r_slug}.html" class="prod-card reveal">
         <div class="prod-thumb"><img src="{img_url(r_photo,500,375,base)}" alt="{r_item}" loading="lazy"></div>
         <div class="prod-body">
@@ -382,7 +385,7 @@ def build_product_page(cat, subcat, item):
 <meta name="theme-color" content="#0F2A3D">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Fajer Al Madina Advertising LLC">
-<link rel="canonical" href="https://fajer-al-madina-e2k1.vercel.app/products/{p_slug}.html">
+<link rel="canonical" href="{SITE}/products/{p_slug}.html">
 <title>{title}</title>
 <meta name="description" content="{meta_desc}">
 {head_common(base)}

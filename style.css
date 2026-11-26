@@ -855,3 +855,16 @@ footer ul li a:hover{color:#fff;}
   .related-grid{grid-template-columns:repeat(2,1fr);}
   .product-info h1{font-size:25px;}
 }
+
+/* ---------- ICON SYSTEM (SVG icons replacing emojis) ---------- */
+.service-icon svg{width:26px;height:26px;}
+.wa-float svg{width:30px;height:30px;}
+.call-float svg{width:24px;height:24px;}
+.ci{display:flex;align-items:flex-start;gap:10px;}
+.ci svg{flex-shrink:0;width:16px;height:16px;margin-top:3px;opacity:.85;}
+.about-panel .ci svg{color:var(--green-light);opacity:1;}
+.about-panel a{color:#fff;}
+.about-dir{position:relative;margin-top:22px;}
+.stationery-item .tile-label{gap:0;}
+/* product cards without a photo: branded placeholder instead of an empty box */
+.prod-thumb{background:linear-gradient(135deg,var(--navy),var(--blue));}
