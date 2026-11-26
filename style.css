@@ -868,3 +868,15 @@ footer ul li a:hover{color:#fff;}
 .stationery-item .tile-label{gap:0;}
 /* product cards without a photo: branded placeholder instead of an empty box */
 .prod-thumb{background:linear-gradient(135deg,var(--navy),var(--blue));}
+
+/* ---------- REAL WORK: portfolio captions + install videos ---------- */
+.port-meta{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
+.port-meta b{color:#fff;font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.35);}
+.work-videos{margin-top:56px;}
+.wv-head h3{color:#fff;font-size:24px;font-weight:700;margin-bottom:6px;}
+.wv-head p{color:#AFC2D0;font-size:14.5px;margin-bottom:22px;}
+.wv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:20px;}
+.wv-grid figure{margin:0;}
+.wv-grid video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#0b1f2d;display:block;}
+.wv-grid figcaption{color:#C9D6DF;font-size:13px;margin-top:10px;}
+@media (max-width:640px){.wv-grid{grid-template-columns:1fr 1fr;gap:12px;}.port-meta b{font-size:13.5px;}}
