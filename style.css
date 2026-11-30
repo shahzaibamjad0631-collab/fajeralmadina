@@ -880,3 +880,17 @@ footer ul li a:hover{color:#fff;}
 .wv-grid video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#0b1f2d;display:block;}
 .wv-grid figcaption{color:#C9D6DF;font-size:13px;margin-top:10px;}
 @media (max-width:640px){.wv-grid{grid-template-columns:1fr 1fr;gap:12px;}.port-meta b{font-size:13.5px;}}
+
+/* ---------- Portfolio: show more + video strip ---------- */
+.port-item.port-more{display:none;}
+.port-grid.show-all .port-item.port-more{display:flex;}
+.port-more-wrap{text-align:center;margin-top:30px;}
+.port-more-btn{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);cursor:pointer;}
+.port-more-btn:hover{border-color:#fff;transform:translateY(-3px);}
+.wv-grid{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;}
+.wv-grid figure{flex:0 0 auto;width:250px;scroll-snap-align:start;}
+.wv-grid video{height:auto;}
+@media (max-width:640px){.wv-grid figure{width:200px;}}
+.wv-grid figure.wide{width:790px;}
+.wv-grid figure.wide video{aspect-ratio:16/9;height:444px;}
+@media (max-width:640px){.wv-grid figure.wide{width:632px;}.wv-grid figure.wide video{height:356px;}}

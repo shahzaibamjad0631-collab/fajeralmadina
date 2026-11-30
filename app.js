@@ -262,8 +262,16 @@ addTilt('.port-item', 5);
 const tabs = document.querySelectorAll('.port-tab');
 const items = document.querySelectorAll('.port-item');
 const catMap = { 'All': null, 'Signage': 'Signage', 'Printing': 'Printing', 'Fit-Out': 'Fit-Out' };
+const portGrid = document.querySelector('.port-grid');
+const moreBtn = document.querySelector('.port-more-btn');
+const showAllWork = () => { if (portGrid) portGrid.classList.add('show-all'); if (moreBtn) moreBtn.parentElement.style.display = 'none'; };
+if (moreBtn) moreBtn.addEventListener('click', () => {
+  showAllWork();
+  if (window.gsap) gsap.fromTo('.port-item.port-more', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.03, ease: 'power3.out' });
+});
 tabs.forEach(tab => {
   tab.addEventListener('click', () => {
+    showAllWork();
     tabs.forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     const filter = catMap[tab.textContent.trim()];
@@ -414,4 +422,20 @@ document.querySelectorAll('.eyebrow').forEach(eb => {
       el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
     });
   });
+})();
+
+
+/* ---------- Install videos: play only while visible ---------- */
+(() => {
+  const vids = document.querySelectorAll('.wv-grid video');
+  if (!vids.length) return;
+  if (!('IntersectionObserver' in window)) { vids.forEach(v => { v.preload = 'metadata'; v.autoplay = true; }); return; }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      else v.pause();
+    });
+  }, { threshold: 0.35 });
+  vids.forEach(v => io.observe(v));
 })();
